@@ -1,0 +1,115 @@
+# Production compose: built images, restart policies, no source bind-mounts of
+# code (contrast with docker-compose.yml's dev-mode bind-mounted `mcp` service).
+# Usage (from the repo root):
+#   docker compose --env-file .env -f infra/docker/docker-compose.prod.yml up -d --build
+#
+# --env-file matters: Compose only auto-loads a .env sitting next to this file
+# (infra/docker/), not the repo-root one, so without it the ${...} host-path
+# and port variables below silently fall back to their defaults. Every default
+# is safe (paths under the repo's own data/ dir, ports 80/443).
+#
+# Host-side paths (LIBRARY_HOST_DIR, INBOX_HOST_DIR, RAW_BACKUP_HOST_DIR) are
+# either absolute or relative to THIS file's directory — hence the ../../.
+#
+# Explicit project name: without it, compose derives the project name from this
+# file's directory ("docker"), same as docker-compose.yml — the two would then
+# share one Postgres volume, silently mixing dev and prod data.
+name: photojournal-prod
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-photojournal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-photojournal}
+      POSTGRES_DB: ${POSTGRES_DB:-photojournal}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-photojournal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    restart: unless-stopped
+    # Applies pending migrations before serving — the api container is the one
+    # place guaranteed to start exactly once per deploy (mcp runs the same image
+    # but would race api to apply migrations twice if it also did this).
+    command: sh -c "alembic upgrade head && uvicorn api.main:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - ../../.env
+    environment:
+      POSTGRES_HOST: db
+      PHOTO_LIBRARY_HOST_PATH: /data/library
+      PHOTO_INBOX_PATH: /data/inbox
+      # PHOTO_LIBRARY_HOST_ABSOLUTE_PATH (the library's real path on the host,
+      # returned as PhotoRead.original_local_path) comes from .env via env_file;
+      # it can't be derived here since it must be absolute. Optional.
+      # Container-internal mount for the RAW backup folder — bind-mounted below
+      # to RAW_BACKUP_HOST_DIR on the host, outside the app's own library
+      # entirely (a RAW archive this app doesn't own). Only `api`
+      # needs this (mcp doesn't handle inbox import; see core/config.py).
+      RAW_BACKUP_PATH: /data/raw_backup
+    volumes:
+      # Bind-mounted to a real host directory (not a Docker-managed volume) so
+      # tools outside Docker — Claude Desktop's local file access, Finder, etc. —
+      # can reach the same files by a plain filesystem path.
+      - ${LIBRARY_HOST_DIR:-../../data/library}:/data/library
+      - ${INBOX_HOST_DIR:-../../data/inbox}:/data/inbox
+      - ${RAW_BACKUP_HOST_DIR:-../../data/raw_backup}:/data/raw_backup
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mcp:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.mcp
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      POSTGRES_HOST: db
+      PHOTO_LIBRARY_HOST_PATH: /data/library
+      PHOTO_INBOX_PATH: /data/inbox
+      # PHOTO_LIBRARY_HOST_ABSOLUTE_PATH comes from .env via env_file — sent as
+      # a text hint in MCP tool responses so Claude Desktop's local file access
+      # can read a photo directly by path. See config.py. Optional.
+    volumes:
+      # Bind-mounted to a real host directory (not a Docker-managed volume) so
+      # tools outside Docker — Claude Desktop's local file access, Finder, etc. —
+      # can reach the same files by a plain filesystem path.
+      - ${LIBRARY_HOST_DIR:-../../data/library}:/data/library
+      - ${INBOX_HOST_DIR:-../../data/inbox}:/data/inbox
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.web
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    depends_on:
+      - api
+      - mcp
+      - web
+
+volumes:
+  pgdata:
+  caddy_data:

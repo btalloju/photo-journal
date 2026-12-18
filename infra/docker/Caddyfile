@@ -1,0 +1,25 @@
+# Reverse-proxies api/mcp/web onto one port, under a friendly local hostname
+# instead of localhost. `http://` (not just the bare hostname) tells Caddy to
+# serve plain HTTP and skip automatic HTTPS/ACME — `.test` isn't a real,
+# publicly resolvable domain, so Let's Encrypt could never issue a cert for it.
+# Requires an /etc/hosts entry: 127.0.0.1 photo-journal.test
+#
+# For a real deployment beyond localhost, replace this with your real domain
+# (e.g. `photos.example.com`, no `http://` prefix) so Caddy provisions a TLS
+# cert automatically.
+http://photo-journal.test {
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	# The API also serves photo bytes from its /media static mount (api/main.py) —
+	# separate from /api/* since it's not under the versioned REST prefix.
+	handle /media/* {
+		reverse_proxy api:8000
+	}
+	handle /mcp* {
+		reverse_proxy mcp:8787
+	}
+	handle {
+		reverse_proxy web:80
+	}
+}

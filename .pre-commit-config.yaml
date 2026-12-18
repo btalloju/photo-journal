@@ -1,0 +1,33 @@
+# Mirrors .github/workflows/ci.yml's blocking checks so violations are caught
+# locally before a push, not just in CI. Install with: pre-commit install
+# (run from the repo root; requires `pip install pre-commit` or `uvx pre-commit`).
+repos:
+  - repo: local
+    hooks:
+      - id: backend-ruff
+        name: backend ruff check
+        entry: bash -c 'cd backend && uv run ruff check .'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+
+      - id: backend-mypy
+        name: backend mypy (core/api/mcp_server)
+        entry: bash -c 'cd backend && uv run mypy core api mcp_server'
+        language: system
+        files: ^backend/(core|api|mcp_server)/.*\.py$
+        pass_filenames: false
+
+      - id: frontend-eslint
+        name: frontend eslint
+        entry: bash -c 'cd frontend && npm run lint'
+        language: system
+        files: ^frontend/src/.*\.(ts|tsx)$
+        pass_filenames: false
+
+      - id: frontend-typecheck
+        name: frontend tsc --noEmit
+        entry: bash -c 'cd frontend && npm run typecheck'
+        language: system
+        files: ^frontend/src/.*\.(ts|tsx)$
+        pass_filenames: false

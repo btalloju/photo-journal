@@ -1,0 +1,31 @@
+data/
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+frontend/openapi.json
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+
+# Backups
+backups/
+
+# OS
+.DS_Store
+
+# Local scratch (chat transcripts, examples)
+tmp-dir/

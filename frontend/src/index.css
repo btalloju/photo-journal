@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens — §6.1. Substack/Medium-style journal: warm off-white paper in
+ * light mode, near-black ink in dark mode, a single terracotta accent for links
+ * and active states, hairline borders instead of resting shadows (cards only lift
+ * on hover). Fraunces (serif) carries titles/headings/reading content; Inter
+ * (sans) carries UI chrome — nav, buttons, metadata, timestamps, tag chips.
+ */
+@theme inline {
+    --font-serif: "Fraunces Variable", "Source Serif 4", Georgia, serif;
+    --font-sans: "Inter Variable", -apple-system, sans-serif;
+    --font-heading: var(--font-serif);
+
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: #fafaf8;
+    --foreground: #1a1a1a;
+
+    --card: #ffffff;
+    --card-foreground: #1a1a1a;
+    --popover: #ffffff;
+    --popover-foreground: #1a1a1a;
+
+    --primary: #1a1a1a;
+    --primary-foreground: #fafaf8;
+
+    --secondary: #f2f0ea;
+    --secondary-foreground: #1a1a1a;
+
+    --muted: #f2f0ea;
+    --muted-foreground: #6b6459;
+
+    --accent: #c1502e;
+    --accent-foreground: #fffaf6;
+
+    --destructive: #b3261e;
+
+    --border: #eeebe6;
+    --input: #eeebe6;
+    --ring: #c1502e80;
+
+    --radius: 0.75rem;
+
+    --sidebar: #f2f0ea;
+    --sidebar-foreground: #1a1a1a;
+    --sidebar-primary: #1a1a1a;
+    --sidebar-primary-foreground: #fafaf8;
+    --sidebar-accent: #c1502e;
+    --sidebar-accent-foreground: #fffaf6;
+    --sidebar-border: #eeebe6;
+    --sidebar-ring: #c1502e80;
+}
+
+.dark {
+    --background: #121212;
+    --foreground: #ededed;
+
+    --card: #181818;
+    --card-foreground: #ededed;
+    --popover: #181818;
+    --popover-foreground: #ededed;
+
+    --primary: #ededed;
+    --primary-foreground: #121212;
+
+    --secondary: #1e1e1e;
+    --secondary-foreground: #ededed;
+
+    --muted: #1e1e1e;
+    --muted-foreground: #a3998c;
+
+    --accent: #e0895f;
+    --accent-foreground: #1a0f09;
+
+    --destructive: #ff6b60;
+
+    --border: #2a2a2a;
+    --input: #2a2a2a;
+    --ring: #e0895f80;
+
+    --sidebar: #181818;
+    --sidebar-foreground: #ededed;
+    --sidebar-primary: #ededed;
+    --sidebar-primary-foreground: #121212;
+    --sidebar-accent: #e0895f;
+    --sidebar-accent-foreground: #1a0f09;
+    --sidebar-border: #2a2a2a;
+    --sidebar-ring: #e0895f80;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground font-sans;
+        font-feature-settings: "cv11", "ss01";
+    }
+    h1, h2, h3, .font-serif {
+        font-family: var(--font-serif);
+    }
+}
+
+@layer utilities {
+    .eyebrow {
+        @apply font-sans text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground;
+    }
+
+    .prose-section {
+        font-family: var(--font-serif);
+        font-size: 1.1875rem;
+        line-height: 1.6;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .transition-lift {
+        transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+    }
+}

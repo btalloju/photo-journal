@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-photojournal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-photojournal}
+      POSTGRES_DB: ${POSTGRES_DB:-photojournal}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-photojournal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Dev-mode service: bind-mounts the source and runs uv directly, no Dockerfile
+  # needed yet. Phase 6's docker-compose.prod.yml replaces this with a built image
+  # from a real Dockerfile.mcp (multi-stage, no source bind-mount, per §9).
+  mcp:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ../../backend:/app
+    env_file:
+      - ../../.env
+    environment:
+      # Overrides the .env value (which points at "localhost" for host-side runs)
+      # now that Postgres is reachable via the compose network's service name.
+      POSTGRES_HOST: db
+      # Keeps the container's venv out of the bind-mounted backend/.venv — that
+      # path is shared with the host, and a Linux venv there breaks host-side uv
+      # commands (wrong interpreter) the next time you run them outside Docker.
+      UV_PROJECT_ENVIRONMENT: /opt/venv
+    ports:
+      - "8787:8787"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      bash -c "pip install --quiet uv &&
+               uv sync --frozen &&
+               uv run uvicorn mcp_server.main:app --host 0.0.0.0 --port 8787"
+
+# api, web services are added in later phases (§9) once their Dockerfiles exist.
+
+volumes:
+  pgdata:

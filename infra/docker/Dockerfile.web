@@ -1,0 +1,20 @@
+# Multi-stage build: no source bind-mounts in prod, just the built static output
+# served by nginx.
+FROM node:20-slim AS builder
+
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
+RUN npm ci
+
+COPY frontend/ ./
+# The frontend needs the backend's OpenAPI schema to generate its typed client.
+# In prod this is baked in at image-build time (see docker-compose.prod.yml's
+# build args / a pre-build step), not fetched at container startup.
+RUN npm run build
+
+FROM nginx:1.27-alpine AS runtime
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY infra/docker/nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
