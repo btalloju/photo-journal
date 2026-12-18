@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
@@ -5,6 +6,7 @@ import pytest
 import pytest_asyncio
 from alembic import command
 from alembic.config import Config
+from cryptography.fernet import Fernet
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -13,7 +15,19 @@ from sqlalchemy.ext.asyncio import (
 )
 from testcontainers.postgres import PostgresContainer
 
+from core.config import Settings, get_settings
+
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
+
+# Tests must never read the developer's real repo-root .env (Settings points at
+# it by absolute path): doing so leaked real secrets like FERNET_KEY into test
+# runs, and hid tests that silently depended on them, which then failed in CI
+# where no .env exists. pydantic-settings reads model_config at instantiation,
+# so clearing env_file here (before any Settings() is cached) is enough.
+# FERNET_KEY gets a throwaway per-run key instead; env vars beat env_file.
+Settings.model_config["env_file"] = None
+os.environ["FERNET_KEY"] = Fernet.generate_key().decode()
+get_settings.cache_clear()
 
 # Tables written by tests, truncated between tests. section_templates is deliberately
 # excluded — it holds the migration's seeded defaults (my_notes, tips_to_improve) that
