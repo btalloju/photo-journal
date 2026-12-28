@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from api.routers import photos, posts, search, section_templates, tags
+from api.routers import photos, posts, search, section_templates, tags, wrapped
 from core.errors import (
     DuplicatePhotoError,
     DuplicateSlugError,
@@ -56,6 +56,7 @@ app.include_router(posts.router, prefix="/api/v1")
 app.include_router(tags.router, prefix="/api/v1")
 app.include_router(section_templates.router, prefix="/api/v1")
 app.include_router(search.router, prefix="/api/v1")
+app.include_router(wrapped.router, prefix="/api/v1")
 
 
 @app.get("/healthz")

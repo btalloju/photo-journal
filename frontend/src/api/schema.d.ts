@@ -434,6 +434,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wrapped/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Wrapped Years */
+        get: operations["list_wrapped_years_api_v1_wrapped_years_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wrapped/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Year Wrapped */
+        get: operations["get_year_wrapped_api_v1_wrapped__year__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -949,6 +983,104 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WrappedGear */
+        WrappedGear: {
+            /** Camera */
+            camera: string;
+            /** Lens */
+            lens: string | null;
+            /** Photo Count */
+            photo_count: number;
+            /** Focal Length Mm */
+            focal_length_mm: number | null;
+            /** Aperture */
+            aperture: number | null;
+        };
+        /** WrappedMonth */
+        WrappedMonth: {
+            /** Month */
+            month: number;
+            /** Photo Count */
+            photo_count: number;
+            /** Rated Count */
+            rated_count: number;
+            /** Average Rating */
+            average_rating: number | null;
+        };
+        /**
+         * WrappedPhoto
+         * @description Deliberately has no GPS fields — see the year-wrapped design spec.
+         */
+        WrappedPhoto: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Short Code */
+            short_code: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Thumb Path */
+            thumb_path: string | null;
+            /** Medium Path */
+            medium_path: string | null;
+            /** Lqip Base64 */
+            lqip_base64: string | null;
+            /** Rating */
+            rating: number | null;
+            /** Title */
+            title: string | null;
+            /** Quote */
+            quote: string | null;
+        };
+        /** WrappedTag */
+        WrappedTag: {
+            /** Name */
+            name: string;
+            /** Photo Count */
+            photo_count: number;
+        };
+        /** YearWrapped */
+        YearWrapped: {
+            /** Year */
+            year: number;
+            /** In Progress */
+            in_progress: boolean;
+            /** Photo Count */
+            photo_count: number;
+            /** Days Out */
+            days_out: number;
+            /** Undated Count */
+            undated_count: number;
+            /** Months */
+            months: components["schemas"]["WrappedMonth"][];
+            /** Busiest Month */
+            busiest_month: number;
+            /** Longest Streak */
+            longest_streak: number;
+            /** Hours */
+            hours: number[];
+            /** Weekdays */
+            weekdays: number[];
+            gear: components["schemas"]["WrappedGear"] | null;
+            /** Top Tags */
+            top_tags: components["schemas"]["WrappedTag"][];
+            /** Average Rating */
+            average_rating: number | null;
+            /** Previous Average Rating */
+            previous_average_rating: number | null;
+            /** Strongest Month */
+            strongest_month: number | null;
+            /** Top Photos */
+            top_photos: components["schemas"]["WrappedPhoto"][];
+            /** Top Rating Count */
+            top_rating_count: number;
+            /** Collage */
+            collage: components["schemas"]["WrappedPhoto"][];
         };
     };
     responses: never;
@@ -1934,6 +2066,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResults"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_wrapped_years_api_v1_wrapped_years_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": number[];
+                };
+            };
+        };
+    };
+    get_year_wrapped_api_v1_wrapped__year__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearWrapped"];
                 };
             };
             /** @description Validation Error */

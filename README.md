@@ -13,6 +13,8 @@ browse, edit and search everything.
 - **Posts**: groups of photos with configurable Markdown sections (notes, tips, an AI-written
   summary) and tags.
 - **Search**: Postgres full-text search across post titles, sections and tags.
+- **Wrapped**: a full-screen look back at each year (busiest month, favourite light, gear,
+  ratings, top five photos), ending in a summary card you can save as a picture.
 - **MCP server**: tools for listing, viewing, critiquing, rating and tagging photos and for
   building posts, served over Streamable HTTP with a bearer token.
 - **Formats**: JPEG, PNG, HEIC/HEIF and camera RAW (`.raf`, `.cr3`, `.nef`, `.arw`, `.dng`, …).

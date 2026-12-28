@@ -253,3 +253,60 @@ class PickerSessionRead(BaseModel):
     picker_uri: str
     media_items_set: bool = False
     photos: list[PhotoRead] = []
+
+
+class WrappedMonth(BaseModel):
+    month: int  # 1-12
+    photo_count: int
+    rated_count: int
+    average_rating: float | None  # null when nothing was rated, never 0
+
+
+class WrappedGear(BaseModel):
+    camera: str
+    lens: str | None
+    photo_count: int  # taken with this camera and lens together
+    focal_length_mm: int | None
+    aperture: float | None
+
+
+class WrappedTag(BaseModel):
+    name: str
+    photo_count: int
+
+
+class WrappedPhoto(BaseModel):
+    """Deliberately has no GPS fields — see the year-wrapped design spec."""
+
+    id: uuid.UUID
+    short_code: str
+    width: int
+    height: int
+    thumb_path: str | None
+    medium_path: str | None
+    lqip_base64: str | None
+    rating: float | None
+    title: str | None
+    quote: str | None
+
+
+class YearWrapped(BaseModel):
+    year: int
+    in_progress: bool
+    photo_count: int
+    days_out: int
+    # Across the whole library: a photo with no capture date belongs to no year.
+    undated_count: int
+    months: list[WrappedMonth]
+    busiest_month: int
+    longest_streak: int
+    hours: list[int]  # 24 entries, camera clock
+    weekdays: list[int]  # 7 entries, Monday first
+    gear: WrappedGear | None
+    top_tags: list[WrappedTag]
+    average_rating: float | None
+    previous_average_rating: float | None
+    strongest_month: int | None
+    top_photos: list[WrappedPhoto]  # best first
+    top_rating_count: int  # photos sharing the year's highest rating
+    collage: list[WrappedPhoto]
